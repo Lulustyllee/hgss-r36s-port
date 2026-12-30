@@ -1,0 +1,13 @@
+build/
+# Nada do jogo entra aqui.
+*.nds
+*.srl
+*.sav
+*.bin
+*.narc
+pc_data*/
+msg_pt/
+*.log
+*.zip
+*.exe
+__pycache__/
