@@ -59,11 +59,24 @@ O executável sai como `build-r36s/pokesoulsilver` (ou `pokeheartgold`).
 
 ## 6. Montar a pasta do console
 
-1. Crie uma pasta em `roms/ports`, por exemplo `phg_ss`.
-2. Coloque nela o executável, a sua ROM (`.nds`) e `tools/port_maker/config_r36s.ini` com o nome `config.ini`.
-3. Copie `tools/port_maker/launcher.sh` para `roms/ports/Pokemon SoulSilver.sh` e troque os três marcadores:
-   `@TITLE@` pelo nome do jogo, `@DIR@` por `phg_ss` e `@EXE@` por `pokesoulsilver`.
-4. Atualize a lista de jogos e abra em Ports. Na primeira vez, o jogo extrai a ROM.
+Volte à raiz do repositório e indique a sua ROM:
+
+```sh
+cd ../..
+python3 tools/montar.py sua-rom.nds
+```
+
+O script confere a ROM, pega o executável em `build/hgss/build-r36s` (ou no caminho dado em `--exe`) e cria `saida/ports`.
+Copie o conteúdo para `roms/ports`. O que cada arquivo faz:
+
+| Arquivo | Para que serve |
+|---|---|
+| `Pokemon SoulSilver.sh` | Atalho do menu Ports, feito de `launcher.sh` |
+| `phg_ss/pokesoulsilver` | O executável |
+| `phg_ss/pokesoulsilver.nds` | A sua ROM, que o jogo extrai na primeira abertura |
+| `phg_ss/config.ini` | Configurações iniciais para o R36S |
+
+No HeartGold, os nomes são `Pokemon HeartGold.sh`, `phg_hg` e `pokeheartgold`.
 
 ## Texto em português
 

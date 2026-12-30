@@ -79,19 +79,57 @@ Não há overclock. Outros R36S e outros sistemas podem se comportar de forma di
 
 ## Como instalar
 
-**Ainda não há versão pronta para baixar.** Por enquanto é preciso compilar: o passo a passo está em
-**[docs/COMPILAR.md](docs/COMPILAR.md)** e termina com a pasta pronta para o cartão.
+O jogo sai da **sua ROM**: você junta a ela o port, e o resultado é uma pasta pronta para o cartão.
 
-### Conferir a ROM
+> **Ainda não há executável pronto para baixar.** O passo 2 é compilar no computador, com Linux ou WSL. É a parte difícil; o
+> resto são cópias de arquivos.
 
-Serve a ROM **americana**, sem modificações. Este projeto não fornece a ROM nem indica onde baixá-la.
+### 1. Separe a sua ROM
 
-| ROM | SHA-1 |
-|---|---|
-| Pokémon HeartGold (US) | `4fcded0e2713dc03929845de631d0932ea2b5a37` |
-| Pokémon SoulSilver (US) | `f8dc38ea20c17541a43b58c5e6d18c1732c7e582` |
+Serve a **americana**, sem tradução nem modificação, já fora do `.zip`. Ela decide qual jogo você terá:
 
-Para calcular a sua: `sha1sum jogo.nds` no Linux ou `certutil -hashfile jogo.nds SHA1` no Windows.
+| Sua ROM | O jogo que sai | SHA-1 |
+|---|---|---|
+| Pokémon HeartGold (US) | HeartGold | `4fcded0e2713dc03929845de631d0932ea2b5a37` |
+| Pokémon SoulSilver (US) | SoulSilver | `f8dc38ea20c17541a43b58c5e6d18c1732c7e582` |
+
+Basta uma das duas: com a edição Mix ligada, os Pokémon exclusivos da outra versão também aparecem. Este projeto não fornece
+a ROM nem indica onde baixá-la.
+
+O passo 3 confere a ROM sozinho. Para conferir antes: `sha1sum jogo.nds` no Linux ou `certutil -hashfile jogo.nds SHA1` no
+Windows.
+
+### 2. Compile o port
+
+Siga os passos 1 a 5 de **[docs/COMPILAR.md](docs/COMPILAR.md)**, escolhendo a versão da sua ROM.
+
+### 3. Junte o port à sua ROM
+
+Na pasta deste repositório:
+
+```sh
+python3 tools/montar.py sua-rom.nds
+```
+
+Ele cria `saida/ports`, com o atalho (`.sh`) e a pasta do jogo. Se a ROM não servir, ele avisa e não monta nada.
+
+### 4. Copie para o console
+
+1. Copie o conteúdo de `saida/ports` para `roms/ports`, no cartão.
+2. Atualize a lista de jogos ou reinicie o aparelho.
+3. Abra em **Ports**. Na primeira vez, o jogo extrai os arquivos da ROM e depois segue para a abertura.
+
+É preciso ter o [PortMaster](https://portmaster.games) no aparelho, para os botões funcionarem.
+
+### Atualizar sem perder o save
+
+Copie só o executável novo (`pokesoulsilver` ou `pokeheartgold`) por cima do antigo. O save (`save_ss.bin` ou `save.bin`) e as
+configurações (`config.ini`) ficam na mesma pasta e não devem ser trocados.
+
+### Se não abrir
+
+O motivo costuma estar em `run.log`, na pasta do jogo. O da vez anterior fica em `run_anterior.log`. Abra uma
+[issue](../../issues) com ele, o modelo do aparelho e o sistema.
 
 ## Controles
 
@@ -120,6 +158,7 @@ A base deste port não tem licença publicada, então ela **não é copiada aqui
 | [`port/`](port) | Arquivos novos: telas, menus, 3D no chip gráfico, ferramentas |
 | [`patches/`](patches) | Mudanças feitas nos arquivos da base |
 | [`tools/preparar.sh`](tools/preparar.sh) | Baixa a base na versão certa e junta tudo |
+| [`tools/montar.py`](tools/montar.py) | Junta o port compilado à sua ROM e monta a pasta do console |
 
 ## Uso de IA
 

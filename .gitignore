@@ -1,4 +1,5 @@
 build/
+saida/
 # Nada do jogo entra aqui.
 *.nds
 *.srl
