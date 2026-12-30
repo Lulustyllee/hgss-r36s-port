@@ -83,10 +83,25 @@ No HeartGold, os nomes são `Pokemon HeartGold.sh`, `phg_hg` e `pokeheartgold`.
 As ferramentas estão em `tools/ptbr` e a explicação em `tools/ptbr/README.md`. Os textos traduzidos **não estão** neste
 repositório, porque são o roteiro inteiro do jogo. Sem eles, o jogo usa o inglês; os menus do port continuam em português.
 
-## O gerador para Windows
+## O Gerador para Windows
 
-`tools/port_maker` é o programa que monta a pasta do console a partir da ROM. Ele precisa dos executáveis já compilados, dos
-textos traduzidos e das fotos da Ajuda, que não estão aqui, então **não roda só com este repositório**.
+`port/tools/port_maker` é o programa que compila e monta a pasta do console no Windows. Ele não leva nada compilado do jogo:
+
+1. Baixa a base (`pokeheartgold-pc`, na versão certa) e o [Zig](https://ziglang.org) 0.16, que serve de compilador.
+2. Aplica `patches/alteracoes.patch` e copia `port/` por cima.
+3. Compila as ferramentas da base, gera os textos e índices e compila os 1.510 arquivos listados em `receita.json`.
+4. Lê a ROM e monta `ports`.
+
+Para montar o `.exe`, com Python 3 e PyInstaller no Windows:
+
+```sh
+cd port/tools/port_maker
+python build_pub.py ../../.. pasta-com-os-cabecalhos-da-SDL2
+python build.py
+```
+
+`receita.json` traz os arquivos e as opções usados na versão para o R36S. Se você incluir arquivos novos no jogo, inclua lá também.
+O Zig precisa ser 0.16 ou mais novo: os anteriores ignoram ponteiros de 32 bits em ARM, e o jogo cai ao abrir.
 
 ## Testes
 

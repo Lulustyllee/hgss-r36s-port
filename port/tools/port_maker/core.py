@@ -1,14 +1,18 @@
 """Gera a pasta do port para o R36S a partir da ROM da propria pessoa.
 
 Nada da ROM vem junto com o programa: mapas, imagens, sons e textos originais saem do
-arquivo .nds escolhido. O programa traz os executaveis do port, a nossa traducao e a
-tabela das poucas diferencas entre as duas versoes.
+arquivo .nds escolhido. Ha duas formas do mesmo programa:
+- publica: nao traz nada compilado; baixa o codigo do projeto original e compila aqui (compilar.py);
+- completa (uso proprio): build_data.py poe em data/ os executaveis prontos, a traducao e as fotos da Ajuda.
 """
 import hashlib, os, pathlib, re, shutil, struct, sys, tempfile, zlib, json
-import nds, gfx_pt
+import compilar, nds
+try: import gfx_pt      # tools/ptbr: so a versao completa desenha os botoes em portugues
+except ImportError: gfx_pt = None
 
 HERE = pathlib.Path(getattr(sys, "_MEIPASS", pathlib.Path(__file__).parent))
 DATA = HERE / "data"
+PUBLICO = not (DATA / "pokesoulsilver").is_file()
 GAMES = {
     "hg": dict(name="HeartGold", code=b"IPKE", sha="4fcded0e2713dc03929845de631d0932ea2b5a37", exe="pokeheartgold", data="pc_data", save="save.bin"),
     "ss": dict(name="SoulSilver", code=b"IPGE", sha="f8dc38ea20c17541a43b58c5e6d18c1732c7e582", exe="pokesoulsilver", data="pc_data_ss", save="save_ss.bin"),
@@ -25,8 +29,7 @@ QUESTS = ("kyogre", "latis", "celebi", "arceus")
 MSG = "a/0/2/7"
 
 
-class Problem(Exception):
-    """Mensagem pronta para mostrar a pessoa."""
+Problem = compilar.Problema
 
 
 def identify(path):
@@ -55,9 +58,16 @@ def identify(path):
     return game
 
 
-def convert(files, src, dst):
+def convert(files, src, dst, members=None):
     """Troca os poucos arquivos que mudam entre as versoes."""
     if src == dst:
+        return
+    if members:
+        for path, m in members.items():
+            pad, sha = compilar.VERSOES[dst][path]
+            files[path] = nds.narc_write(files[path], m, bytes.fromhex(pad))
+            if hashlib.sha1(files[path]).hexdigest() != sha:
+                raise Problem("A conversão entre as versões falhou. Nada foi gravado.")
         return
     patch = json.loads(zlib.decompress((DATA / "versions.bin").read_bytes()))[dst]
     for path, p in patch.items():
@@ -113,11 +123,11 @@ def config(text, o):
 def check(o):
     if o.get("edition") not in ("hg", "ss", "mix") or o.get("base") not in GAMES or (o["edition"] != "mix" and o["edition"] != o["base"]):
         raise Problem("Escolha qual jogo gerar.")
-    if o.get("lang") not in ("pt", "en") or o.get("battle") not in BATTLE or o.get("menu") not in MENU:
+    if o.get("lang") not in (("en",) if PUBLICO else ("pt", "en")) or o.get("battle") not in BATTLE or o.get("menu") not in MENU:
         raise Problem("Alguma opção ficou sem escolha.")
 
 
-def generate(rom, out, o, step=lambda pct, text: None):
+def generate(rom, out, o, step=lambda pct, text: None, cores=None):
     """Cria <out>/ports/<Titulo>.sh e <out>/ports/<pasta>/. Saves existentes nunca sao tocados."""
     check(o)
     step(2, "Conferindo a ROM")
@@ -137,8 +147,12 @@ def generate(rom, out, o, step=lambda pct, text: None):
     data = pathlib.Path(rom).read_bytes()
     files = {p: data[a:b] for p, (a, b) in nds.nitrofs(data).items()}
     del data
+    exe, members = DATA / g["exe"], None
+    if PUBLICO:
+        real, step = step, lambda p, t: real(max(1, min(99, 88 + p * .12)), t)      # quase todo o tempo e da compilacao
+        exe, members = compilar.construir(files, dst, cores or max(1, (os.cpu_count() or 2) // 2), lambda p, t: real(3 + p * .85, t))
     step(15, f"Preparando o {g['name']}")
-    convert(files, src, dst)
+    convert(files, src, dst, members)
     layers = {"en": files}
     if o["lang"] == "pt":
         step(22, "Colocando os textos em português")
@@ -162,9 +176,10 @@ def generate(rom, out, o, step=lambda pct, text: None):
                 if n % 8 == 0:
                     step(55 + 40 * n // total, "Gravando os arquivos do jogo")
         step(96, "Finalizando")
-        shutil.copyfile(DATA / g["exe"], dest / g["exe"])
+        shutil.copyfile(exe, dest / g["exe"])
         shutil.copyfile(DATA / "LICENCAS.txt", dest / "LICENCAS.txt")
-        shutil.copytree(DATA / "ajuda", dest / g["data"] / "ajuda", dirs_exist_ok=True)
+        if (DATA / "ajuda").is_dir():
+            shutil.copytree(DATA / "ajuda", dest / g["data"] / "ajuda", dirs_exist_ok=True)
         cfg = dest / "config.ini"
         old = cfg.read_text("utf-8", "replace") if cfg.exists() else (DATA / "config.ini").read_text("utf-8")
         cfg.write_text(config(old, o), "utf-8", newline="\n")
@@ -172,5 +187,5 @@ def generate(rom, out, o, step=lambda pct, text: None):
         (ports / f"{title}.sh").write_text(sh, "utf-8", newline="\n")
     except OSError as e:
         raise Problem(f"Não consegui gravar na pasta de destino ({e.strerror or e}). Veja se há espaço e se o cartão não está protegido.")
-    step(100, "Pronto")
+    (real if PUBLICO else step)(100, "Pronto")
     return {"ports": str(ports), "title": title, "folder": folder, "kept_save": (dest / g["save"]).exists()}

@@ -37,18 +37,20 @@ details{background:var(--card);border:1px solid var(--line);border-radius:14px;m
 <main>
 <section id="s0"><h1>Escolha a sua ROM</h1><p class="lead">Use o arquivo .nds original de HeartGold ou de SoulSilver, versão americana. Basta um dos dois: ele serve para gerar qualquer edição.</p>
 <button class="pick" id="rom"><i class="cart"></i><div><strong></strong><span></span></div></button><div class="err" id="e0" role="alert"></div>
-<p class="note">A ROM não é alterada e nada é enviado pela internet. Tudo acontece neste computador.</p></section>
+<p class="note">A ROM não é alterada e nada é enviado pela internet. Tudo acontece neste computador.</p>
+<p class="note pub" hidden><b>Você só clica: o programa faz o resto sozinho.</b> Na primeira vez, ele baixa cerca de 160 MB e monta o jogo neste computador, o que leva alguns minutos. Precisa de internet e de 2,5 GB livres no disco C:, liberados no fim.</p></section>
 <section id="s1"><h1>Qual jogo você quer?</h1><p class="lead">HeartGold e SoulSilver são os jogos originais, em uma tela só. O Mix junta as duas versões e acrescenta as missões.</p>
 <div class="g3" id="ed"></div>
 <div id="mixbox"><h2>Base do Mix</h2><div class="g2" id="base"></div><p class="note">A base decide a história: a abertura e o lendário da capa. Os Pokémon das duas versões aparecem nas duas bases.</p></div></section>
-<section id="s2"><h1>Do seu jeito</h1><p class="lead">Quase tudo aqui também pode ser trocado durante o jogo, no botão Fn. Só o idioma pt-BR precisa ser incluído agora.</p>
-<h2>Idioma</h2><div class="g2" id="lang"></div>
+<section id="s2"><h1>Do seu jeito</h1><p class="lead">Quase tudo aqui também pode ser trocado durante o jogo, no botão Fn.<span class="full"> Só o idioma pt-BR precisa ser incluído agora.</span></p>
+<div class="full"><h2>Idioma</h2><div class="g2" id="lang"></div></div>
+<p class="note pub" hidden>Os textos do jogo ficam em inglês. Os menus do port ficam em português.</p>
 <div id="mixopt"><h2>Conteúdo do Mix</h2><div id="sws"></div></div>
 <h2>Botões de batalha</h2><div class="g4" id="battle"></div><h2>Menu principal</h2><div class="g4" id="menu"></div>
 <h2>Ajuda</h2><div id="help"></div></section>
 <section id="s3"><h1 id="t3">Conferir e gerar</h1><p class="lead" id="l3">Escolha onde criar o jogo. Pode ser o próprio cartão SD, na partição que tem a pasta ports.</p>
-<div id="prep"><button class="pick" id="out"><i class="cart"></i><div><strong></strong><span></span></div></button><h2>Resumo</h2><dl id="sum"></dl></div>
-<div id="prog" hidden aria-live="polite"><div class="bar"><i id="bar"></i></div><p id="ptx"></p></div><div class="err" id="e3" role="alert"></div>
+<div id="prep"><button class="pick" id="out"><i class="cart"></i><div><strong></strong><span></span></div></button><div class="pub" hidden><h2>Velocidade do preparo</h2><div class="g2" id="cores"></div></div><h2>Resumo</h2><dl id="sum"></dl></div>
+<div id="prog" hidden aria-live="polite"><div class="bar"><i id="bar"></i></div><p id="ptx"></p><button class="btn pub" id="stop" hidden>Parar</button></div><div class="err" id="e3" role="alert"></div>
 <div id="fim" hidden><ol id="how"></ol><button class="btn" id="open">Abrir a pasta</button></div></section>
 <section id="s4"><h1>Guia das missões</h1><p class="lead">Elas existem só na edição Mix. Cada uma pode ser ligada ou desligada no jogo, em Fn &gt; Extras.</p><div id="qs"></div></section>
 <div class="foot"><span id="hint"></span><button class="btn" id="back">Voltar</button><button class="btn go" id="next">Continuar</button></div>
@@ -65,6 +67,7 @@ const gold="linear-gradient(100deg,#c98a1f,#f3cf74)",silver="linear-gradient(100
 radio("#ed","ed",[["hg","HeartGold","O jogo original, com o Ho-Oh.",gold,"ed"],["ss","SoulSilver","O jogo original, com o Lugia.",silver,"ed"],["mix","Mix","As duas versões juntas, com as missões extras.","linear-gradient(110deg,#e9b44c 48%,#0000 48% 52%,#a9c4e6 52%)","ed"]],v=>{edTouched=true;O.edition=v;if(v!="mix")O.base=v})
 radio("#base","base",[["hg","HeartGold","História com o Ho-Oh. Missão da torre: Groudon."],["ss","SoulSilver","História com o Lugia. Missão da torre: Kyogre."]],v=>O.base=v)
 radio("#lang","lang",[["pt","Português do Brasil","Diálogos, menus e botões. Nomes de Pokémon, golpes e itens ficam em inglês."],["en","Inglês","Os textos originais do jogo."]],v=>O.lang=v)
+radio("#cores","cores",[["0","Metade do processador","Dá para usar o computador enquanto isso."],["1","Um núcleo só","Mais demorado, quase não pesa no computador."]],v=>O.cores=+v)
 const svg=b=>`<svg class="pv" viewBox="0 0 160 120" aria-hidden="true">${b}</svg>`,R=(x,y,w,h,f,r=3)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`,C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`
 const sky=R(0,0,160,120,"#8fbf95",0)+`<ellipse cx="118" cy="48" rx="34" ry="9" fill="#6fa478"/><ellipse cx="40" cy="80" rx="38" ry="10" fill="#6fa478"/>`+R(8,10,56,16,"#f5f5ee")+C(118,34,12,"#3f5b80")+C(40,66,14,"#4d7a45"),four=["#d9534a","#d08a2e","#4f9a4a","#3f86c4"]
 radio("#battle","battle",[
@@ -100,7 +103,7 @@ const dxQ=b=>["Completar a Pokédex","Os 493 em um só save",`<p>Com <b>Pokédex
 const det=([t,s,h],i)=>el(`<details ${i?"":"open"}><summary>${t}<small>${s}</small></summary><div>${h}</div></details>`)
 Q.forEach((q,i)=>$("#qs").append(det(q,i)));$("#qs").append(el(`<div id="dexq"></div>`))
 let dexb="";const dexs=()=>{if(dexb!=O.base){dexb=O.base;$("#dexq").replaceChildren(det(exQ(dexb),1),det(dxQ(dexb),1))}}
-$("#qs").append(el(`<p class="note">Dica: salve o jogo antes de cada batalha. Uma MASTER BALL funciona em todos. Dentro do jogo, este guia fica em Fn &gt; Ajuda, com fotos.</p>`))
+$("#qs").append(el(`<p class="note">Dica: salve o jogo antes de cada batalha. Uma MASTER BALL funciona em todos. Dentro do jogo, este guia fica em Fn &gt; Ajuda<span class="full">, com fotos</span>.</p>`))
 $("#gbtn").onclick=()=>{if(cur!=4)prev=cur;go(4)}
 function go(i){cur=i;if(i<4)max=Math.max(max,i);draw();$("main").scrollTop=0}
 const base=p=>p.split(/[\\/]/).pop()
@@ -112,14 +115,15 @@ function draw(){
  $("#gbtn").toggleAttribute("aria-current",cur==4)
  const r=$("#rom");r.className="pick "+(S.game?"ok "+S.game:"");r.querySelector("strong").textContent=S.game?`Pokémon ${NAME[S.game]} (USA)`:"Escolher arquivo .nds";r.querySelector("span").textContent=S.game?`ROM original conferida · ${base(S.rom)}`:"Clique para procurar no computador"
  const o=$("#out");o.className="pick "+(S.out?"ok":"");o.querySelector("strong").textContent=S.out?"Pasta de destino":"Escolher onde criar o jogo";o.querySelector("span").textContent=S.out||"O cartão SD do R36S ou uma pasta qualquer. São 220 MB."
- ;[["ed",O.edition],["base",O.base],["lang",O.lang],["battle",O.battle],["menu",O.menu]].forEach(([n,v])=>document.getElementsByName(n).forEach(x=>x.checked=x.value==v))
+ if(S.publico){O.lang="en";O.cores=O.cores||0}document.querySelectorAll(".pub").forEach(x=>x.hidden=!S.publico);document.querySelectorAll(".full").forEach(x=>x.hidden=!!S.publico)
+ ;[["cores",""+(O.cores||0)],["ed",O.edition],["base",O.base],["lang",O.lang],["battle",O.battle],["menu",O.menu]].forEach(([n,v])=>document.getElementsByName(n).forEach(x=>x.checked=x.value==v))
  $("#mixbox").hidden=$("#mixopt").hidden=O.edition!="mix";sws.forEach(l=>l.sync())
  const lb=(n)=>document.querySelector(`[name=${n}]:checked`)?.parentNode.querySelector("strong").textContent,qn=[["kyogre",tower()],["latis","Latias e Latios"],["celebi","Celebi"],["arceus","Arceus"]].filter(q=>O.quests[q[0]]).map(q=>q[1])
  const rows=[["Jogo",O.edition=="mix"?`Mix com base ${NAME[O.base]}`:NAME[O.edition]],["Idioma",lb("lang")]];if(O.edition=="mix")rows.push(["Pokémon das duas versões",O.exclusives?"Sim":"Não"],["Pokédex completa",O.dex?"Sim":"Não"],["Missões",qn.join(", ")||"Nenhuma"]);rows.push(["Batalha",lb("battle")],["Menu",lb("menu")],["Exp. Share no começo",O.expshare?"Sim":"Não"])
  $("#sum").replaceChildren(...rows.flatMap(([a,b])=>{const t=document.createElement("dt"),d=document.createElement("dd");t.textContent=a;d.textContent=b;return[t,d]}))
  $("#e0").textContent=err[0]||"";$("#e3").textContent=err[3]||(cur==3&&S.error)||""
  const done=!!S.result&&!S.busy;$("#prep").hidden=S.busy||done;$("#prog").hidden=!S.busy;$("#fim").hidden=!done;$("#bar").style.width=S.pct+"%";$("#ptx").textContent=S.text+"…"
- $("#t3").textContent=S.busy?"Gerando o jogo":done?"Seu jogo está pronto":"Conferir e gerar";$("#l3").textContent=S.busy?"Costuma levar menos de um minuto. No cartão SD pode demorar mais.":done?(S.result.kept_save?"O save que já estava na pasta foi mantido.":"Falta só levar para o aparelho."):"Escolha onde criar o jogo. Pode ser o próprio cartão SD, na partição que tem a pasta ports."
+ $("#t3").textContent=S.busy?"Gerando o jogo":done?"Seu jogo está pronto":"Conferir e gerar";$("#l3").textContent=S.busy?(S.publico?"A primeira vez demora alguns minutos, porque o jogo é montado aqui. Não precisa fazer nada, só esperar. As próximas são rápidas.":"Costuma levar menos de um minuto. No cartão SD pode demorar mais."):done?(S.result.kept_save?"O save que já estava na pasta foi mantido.":"Falta só levar para o aparelho."):"Escolha onde criar o jogo. Pode ser o próprio cartão SD, na partição que tem a pasta ports."
  if(done){const h=["Se você gerou em uma pasta do computador, copie o que está dentro de ports para a pasta ports do cartão SD. No muOS, o arquivo .sh vai em ROMS/Ports e a pasta do jogo em ports.","Ejete o cartão pelo Windows, coloque no console e ligue. O aparelho precisa ter o PortMaster.",`Abra Ports e escolha ${S.result.title}.`,"No jogo, o botão Fn abre as configurações. Se o aparelho não tiver Fn, aperte os dois analógicos juntos (L3 + R3)."];$("#how").replaceChildren(...h.map(x=>{const l=document.createElement("li");l.textContent=x;return l}))}
  const n=$("#next"),k=$("#back");k.hidden=cur==0||S.busy;n.hidden=cur==4||S.busy||(cur==3&&done&&false);n.textContent=cur==3?(done?"Gerar outro":"Gerar jogo"):"Continuar";n.disabled=(cur==0&&!S.game)||(cur==3&&!done&&!S.out)
  $("#hint").textContent=S.busy?"Não feche esta janela.":cur==0&&!S.game?"Escolha uma ROM para continuar.":cur==3&&!done&&!S.out?"Escolha a pasta de destino para gerar.":""}
@@ -127,7 +131,7 @@ $("#back").onclick=()=>go(cur==4?prev:cur-1)
 $("#next").onclick=async()=>{if(cur<3)return go(cur+1);if(S.result){S=await post("/reset");return go(1)}take(3,await post("/make",O));poll()}
 const take=(i,r)=>{err[i]=r.error&&!("busy"in r)?r.error:"";if("busy"in r)S=r;draw()}
 $("#rom").onclick=async()=>{const r=await post("/rom");take(0,r);if(err[0]){S=await post("/state");draw()}else if(S.game&&!edTouched){O.base=S.game;draw()}}
-$("#out").onclick=async()=>take(3,await post("/out"));$("#open").onclick=()=>post("/open")
+$("#out").onclick=async()=>take(3,await post("/out"));$("#open").onclick=()=>post("/open");$("#stop").onclick=()=>post("/stop")
 async function poll(){S=await post("/state");draw();if(S.busy)setTimeout(poll,250)}
 setInterval(()=>{if(!S.busy)post("/state").catch(()=>{$("#hint").textContent="O gerador foi fechado. Abra o programa de novo."})},15000)
 addEventListener("pagehide",()=>fetch("/bye",{method:"POST",headers:{"X-Token":T},body:"{}",keepalive:true}))

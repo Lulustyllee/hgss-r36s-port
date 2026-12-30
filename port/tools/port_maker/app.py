@@ -1,9 +1,9 @@
 """Janela do gerador: um servidor local que so este computador acessa, aberto como aplicativo."""
 import http.server, json, os, pathlib, secrets, subprocess, sys, tempfile, threading, time, webbrowser
-import core
+import core, compilar
 
 TOKEN = secrets.token_urlsafe(18)
-STATE = {"rom": None, "game": None, "out": None, "pct": 0, "text": "", "busy": False, "error": None, "result": None}
+STATE = {"rom": None, "game": None, "out": None, "pct": 0, "text": "", "busy": False, "error": None, "result": None, "publico": core.PUBLICO}
 BEAT = [time.time() + 40]
 LOCK = threading.Lock()
 WEB = core.HERE / "web"
@@ -27,9 +27,9 @@ def run(o):
     def step(p, t):
         STATE.update(pct=p, text=t)
     try:
-        STATE["result"] = core.generate(STATE["rom"], STATE["out"], o, step)
+        STATE["result"] = core.generate(STATE["rom"], STATE["out"], o, step, o.get("cores"))
     except core.Problem as e:
-        STATE["error"] = str(e)
+        STATE["error"] = None if compilar.PARAR[0] else str(e)
     except (Exception, SystemExit) as e:
         STATE["error"] = f"Algo deu errado: {type(e).__name__}: {e}"
     finally:
@@ -83,6 +83,9 @@ class H(http.server.BaseHTTPRequestHandler):
                 core.check(o)
                 STATE.update(busy=True, error=None, result=None, pct=0, text="Começando")
             threading.Thread(target=run, args=(o,), daemon=True).start()
+        elif path == "/stop" and STATE["busy"]:
+            compilar.PARAR[0] = True
+            STATE["text"] = "Parando"
         elif path == "/reset" and not STATE["busy"]:
             STATE.update(result=None, error=None, pct=0, text="")
         elif path == "/open" and STATE["result"]:
@@ -118,4 +121,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:2] == ["--py"]:       # o proprio programa roda os scripts da base
+        compilar.rodar_script(sys.argv[2:])
+    else:
+        main()
