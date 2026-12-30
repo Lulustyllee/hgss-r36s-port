@@ -124,6 +124,8 @@ def generate(rom, out, o, step=lambda pct, text: None):
     src, dst = identify(rom), o["base"]
     g = GAMES[dst]
     title, folder = EDITIONS[o["edition"], dst]
+    if o["lang"] != "pt":
+        title = title.removesuffix(" PT")
     out = pathlib.Path(out)
     if not out.is_dir():
         raise Problem("A pasta de destino não existe. Escolha outra.")
@@ -161,6 +163,7 @@ def generate(rom, out, o, step=lambda pct, text: None):
                     step(55 + 40 * n // total, "Gravando os arquivos do jogo")
         step(96, "Finalizando")
         shutil.copyfile(DATA / g["exe"], dest / g["exe"])
+        shutil.copyfile(DATA / "LICENCAS.txt", dest / "LICENCAS.txt")
         shutil.copytree(DATA / "ajuda", dest / g["data"] / "ajuda", dirs_exist_ok=True)
         cfg = dest / "config.ini"
         old = cfg.read_text("utf-8", "replace") if cfg.exists() else (DATA / "config.ini").read_text("utf-8")

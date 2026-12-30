@@ -81,12 +81,14 @@ No HeartGold, os nomes são `Pokemon HeartGold.sh`, `phg_hg` e `pokeheartgold`.
 ## Texto em português
 
 As ferramentas estão em `tools/ptbr` e a explicação em `tools/ptbr/README.md`. Os textos traduzidos **não estão** neste
-repositório, porque são o roteiro inteiro do jogo. Sem eles, o jogo usa o inglês; os menus do port continuam em português.
+repositório e vão só dentro do Gerador. Sem eles, o jogo usa o inglês; os menus do port continuam em português.
 
 ## O gerador para Windows
 
-`tools/port_maker` é o programa que monta a pasta do console a partir da ROM. Ele precisa dos executáveis já compilados, dos
-textos traduzidos e das fotos da Ajuda, que não estão aqui, então **não roda só com este repositório**.
+`tools/port_maker` é o programa que está em [Releases](https://github.com/Lulustyllee/hgss-r36s-port/releases/latest) e monta a
+pasta do console a partir da ROM. Para gerar o seu, rode `build_data.py`, que junta em `data/` os executáveis compilados, os textos
+traduzidos e as fotos da Ajuda, e depois `build.py`, que cria o `.exe` com o PyInstaller. Os textos e as fotos não estão aqui,
+então ele **não roda só com este repositório**.
 
 ## Testes
 

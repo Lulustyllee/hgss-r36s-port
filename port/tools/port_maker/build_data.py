@@ -1,9 +1,10 @@
 """Prepara data/ do gerador: build_data.py ROM_SS ROM_HG PT_DIR EXE_SS EXE_HG CONFIG AJUDA_DIR
 PT_DIR = pacote pt ja montado (a/0/2/7). As ROMs so servem para calcular as diferencas.
 AJUDA_DIR = fotos da aba Ajuda (tools/ui/help_shots.py)."""
-import hashlib, json, pathlib, shutil, struct, sys, zlib
+import hashlib, json, pathlib, re, shutil, struct, sys, zlib
 import nds
 ss, hg, pt, es, eh, cfg, aj = map(pathlib.Path, sys.argv[1:]); D = pathlib.Path(__file__).parent / "data"; D.mkdir(exist_ok=True)
+UI = pathlib.Path(__file__).resolve().parents[1] / "ui"
 R = {}
 for k, p in (("ss", ss), ("hg", hg)):
     d = p.read_bytes(); R[k] = {n: d[a:b] for n, (a, b) in nds.nitrofs(d).items()}
@@ -25,7 +26,11 @@ for p in R["ss"]:
         pad = next(q for q in ("ff", "00") if nds.narc_write(R[s][p], full, bytes.fromhex(q)) == R[t][p])
         out[t][p] = {"m": m, "pad": pad, "sha": hashlib.sha1(R[t][p]).hexdigest()}
 (D / "versions.bin").write_bytes(zlib.compress(json.dumps(out).encode(), 9))
-shutil.copyfile(es, D / "pokesoulsilver"); shutil.copyfile(eh, D / "pokeheartgold"); shutil.copyfile(cfg, D / "config.ini")
+def neutral(src, dst):
+    """O compilador grava a pasta de quem compilou; troca por uma neutra do mesmo tamanho."""
+    d = src.read_bytes(); d = re.sub(rb"/home/[^/\0]+", lambda m: (b"/build" + b"_" * len(m[0]))[:len(m[0])], d); dst.write_bytes(d)
+neutral(es, D / "pokesoulsilver"); neutral(eh, D / "pokeheartgold"); shutil.copyfile(UI / "LICENCAS.txt", D / "LICENCAS.txt"); shutil.copyfile(pathlib.Path(sys.base_prefix) / "LICENSE.txt", D / "LICENCA_PYTHON.txt")
+shutil.copyfile(cfg, D / "config.ini")
 shutil.copyfile(pathlib.Path(__file__).parent / "launcher.sh", D / "launcher.sh")
 shutil.rmtree(D / "ajuda", ignore_errors=True); shutil.copytree(aj, D / "ajuda", ignore=lambda _, f: [x for x in f if not x.endswith(".bmp")])
 print(n, "mensagens;", {t: {p: len(v["m"]) for p, v in d.items()} for t, d in out.items()}); print({f.name: f.stat().st_size for f in D.iterdir()})

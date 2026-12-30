@@ -7,8 +7,8 @@ com as duas telas do DS reunidas em **uma tela só**.
 > não vem junto: você precisa da ROM americana do seu próprio cartucho.
 
 *English: a native (non-emulated) single-screen port of Pokémon HeartGold and SoulSilver for the R36S and similar ARM64 Linux
-handhelds, made with the help of AI. Source only: you need your own US ROM, and you have to build it. The docs are in
-Portuguese.*
+handhelds, made with the help of AI. A Windows app builds the game folder from your own US ROM, in English or Brazilian
+Portuguese. The docs are in Portuguese.*
 
 ![Os quatro visuais de batalha](docs/img/batalha.jpg)
 
@@ -23,7 +23,7 @@ Portuguese.*
 - **4 menus principais:** Roda clássica, Círculos, Lista lateral e Grade. Tudo troca na hora, em **Fn > Visual**.
 - **Caneta virtual:** o analógico direito move uma seta e o A toca, nas telas que no DS pediam a caneta.
 - **Acelerar o jogo**, medidores de FPS e temperatura, relógio ajustável e atalhos configuráveis.
-- **Menus em português.** Os diálogos ficam em inglês: a tradução completa não está neste repositório.
+- **Português do Brasil:** menus, diálogos e descrições, traduzidos com IA. O inglês original continua disponível no Gerador.
 
 ### Edição Mix
 
@@ -51,7 +51,8 @@ Tudo isto é opcional e se liga em **Fn > Extras**. Desligado, o jogo segue o or
 mapa atrás de travamentos.
 
 **Ainda não testado:** o jogo do começo ao fim no aparelho, sessões longas, a varredura no HeartGold, Pal Park, julgamento do
-concurso de insetos e outros aparelhos. **Defeitos conhecidos:** o redemoinho aparece torto no mapa, e os textos dos
+concurso de insetos e outros aparelhos. O atalho passou em simulações do ROCKNIX e do muOS, mas ainda não rodou em um
+console com esses sistemas. **Defeitos conhecidos:** o redemoinho aparece torto no mapa, e os textos dos
 programas de rádio não aparecem.
 
 ### Onde foi desenvolvido e testado
@@ -79,63 +80,63 @@ Não há overclock. Outros R36S e outros sistemas podem se comportar de forma di
 
 ## Como instalar
 
-O jogo sai da **sua ROM**: você junta a ela o port, e o resultado é uma pasta pronta para o cartão.
-
-> **Ainda não há executável pronto para baixar.** O passo 2 é compilar no computador, com Linux ou WSL. É a parte difícil; o
-> resto são cópias de arquivos.
+O **Gerador** faz tudo no Windows: você escolhe a sua ROM e ele entrega o atalho `.sh` e a pasta do jogo, prontos para o
+cartão. Não precisa compilar nem instalar mais nada.
 
 ### 1. Separe a sua ROM
 
-Serve a **americana**, sem tradução nem modificação, já fora do `.zip`. Ela decide qual jogo você terá:
+Serve a **americana**, sem tradução nem modificação, já fora do `.zip`. **Basta uma das duas:** ela gera qualquer edição.
 
-| Sua ROM | O jogo que sai | SHA-1 |
-|---|---|---|
-| Pokémon HeartGold (US) | HeartGold | `4fcded0e2713dc03929845de631d0932ea2b5a37` |
-| Pokémon SoulSilver (US) | SoulSilver | `f8dc38ea20c17541a43b58c5e6d18c1732c7e582` |
+| ROM | SHA-1 |
+|---|---|
+| Pokémon HeartGold (US) | `4fcded0e2713dc03929845de631d0932ea2b5a37` |
+| Pokémon SoulSilver (US) | `f8dc38ea20c17541a43b58c5e6d18c1732c7e582` |
 
-Basta uma das duas: com a edição Mix ligada, os Pokémon exclusivos da outra versão também aparecem. Este projeto não fornece
-a ROM nem indica onde baixá-la.
+O Gerador confere a ROM sozinho. Se quiser comparar antes: `certutil -hashfile jogo.nds SHA1` no Windows ou
+`sha1sum jogo.nds` no Linux. Este projeto não fornece a ROM nem indica onde baixá-la.
 
-O passo 3 confere a ROM sozinho. Para conferir antes: `sha1sum jogo.nds` no Linux ou `certutil -hashfile jogo.nds SHA1` no
-Windows.
+### 2. Gere o jogo
 
-### 2. Compile o port
+1. Baixe o **Gerador-HGSS-R36S.exe** em [Releases](https://github.com/Lulustyllee/hgss-r36s-port/releases/latest) e abra. Se o
+   Windows mostrar um aviso azul, clique em **Mais informações > Executar assim mesmo**: o programa não tem assinatura digital.
+2. Escolha a ROM e depois a edição: **HeartGold**, **SoulSilver** ou **Mix**.
+3. Escolha o idioma, os visuais e as missões. O **Guia das missões**, no canto, explica cada uma.
+4. Escolha a pasta de destino e clique em **Gerar jogo**. Leva menos de um minuto e ocupa cerca de 140 MB.
 
-Siga os passos 1 a 5 de **[docs/COMPILAR.md](docs/COMPILAR.md)**, escolhendo a versão da sua ROM.
+![Telas do Gerador](docs/img/gerador.png)
 
-### 3. Junte o port à sua ROM
+### 3. Copie para o console
 
-Na pasta deste repositório:
-
-```sh
-python3 tools/montar.py sua-rom.nds
-```
-
-Ele cria `saida/ports`, com o atalho (`.sh`) e a pasta do jogo. Se a ROM não servir, ele avisa e não monta nada.
-
-### 4. Copie para o console
-
-1. Copie o conteúdo de `saida/ports` para `roms/ports`, no cartão.
-2. Atualize a lista de jogos ou reinicie o aparelho.
-3. Abra em **Ports**. Na primeira vez, o jogo extrai os arquivos da ROM e depois segue para a abertura.
+1. Copie o que está dentro de `ports`, o atalho `.sh` e a pasta do jogo, para `roms/ports`, no cartão. No muOS, o `.sh` vai em
+   `ROMS/Ports` e a pasta em `ports`.
+2. Ejete o cartão pelo Windows antes de tirar.
+3. Atualize a lista de jogos ou reinicie o aparelho, e abra em **Ports**.
 
 É preciso ter o [PortMaster](https://portmaster.games) no aparelho, para os botões funcionarem.
 
+> **Não compartilhe o resultado.** A pasta gerada tem os arquivos da sua ROM.
+
 ### Atualizar sem perder o save
 
-Copie só o executável novo (`pokesoulsilver` ou `pokeheartgold`) por cima do antigo. O save (`save_ss.bin` ou `save.bin`) e as
-configurações (`config.ini`) ficam na mesma pasta e não devem ser trocados.
+Gere de novo a **mesma edição** e copie por cima, **sem apagar a pasta antiga**. O save (`save_ss.bin` ou `save.bin`) não faz
+parte do que é gerado, então continua lá. As configurações do Fn voltam às escolhidas no Gerador. Por garantia, guarde antes uma
+cópia do save.
 
 ### Se não abrir
 
 O motivo costuma estar em `run.log`, na pasta do jogo. O da vez anterior fica em `run_anterior.log`. Abra uma
 [issue](../../issues) com ele, o modelo do aparelho e o sistema.
 
+### Sem Windows, ou para mudar o código
+
+Dá para compilar e montar a pasta no Linux ou no WSL: veja **[docs/COMPILAR.md](docs/COMPILAR.md)**. Por esse caminho, os
+diálogos ficam em inglês.
+
 ## Controles
 
 | Botão | Função |
 |---|---|
-| **Fn** | Menu do port: jogo, visual, tela, gráficos, atalhos, extras e ajuda |
+| **Fn** | Menu do port: jogo, visual, tela, gráficos, atalhos, extras e ajuda. Sem Fn, aperte **L3 + R3** juntos |
 | **SELECT** | Menu principal |
 | **R2** | Acelera o jogo; cada toque aumenta |
 | **L3** | Liga e desliga a corrida |
@@ -158,6 +159,7 @@ A base deste port não tem licença publicada, então ela **não é copiada aqui
 | [`port/`](port) | Arquivos novos: telas, menus, 3D no chip gráfico, ferramentas |
 | [`patches/`](patches) | Mudanças feitas nos arquivos da base |
 | [`tools/preparar.sh`](tools/preparar.sh) | Baixa a base na versão certa e junta tudo |
+| [`port/tools/port_maker`](port/tools/port_maker) | O código do Gerador |
 | [`tools/montar.py`](tools/montar.py) | Junta o port compilado à sua ROM e monta a pasta do console |
 
 ## Uso de IA
@@ -183,6 +185,8 @@ Este port só existe por causa do trabalho destas pessoas:
 | [Nunito](https://github.com/googlefonts/nunito) | The Nunito Project Authors | Letras dos menus | OFL-1.1 |
 | [Material Symbols](https://github.com/google/material-design-icons) | Google | Ícones dos menus | Apache-2.0 |
 | [DejaVu](https://dejavu-fonts.github.io) | Equipe DejaVu | Sinais que faltam na Nunito | Livre (Bitstream Vera) |
+| [Python](https://www.python.org) | Python Software Foundation | Vai dentro do Gerador | PSF |
+| [PyInstaller](https://pyinstaller.org) | Equipe do PyInstaller | Junta o Gerador em um arquivo | GPL-2.0 com exceção |
 
 Obrigado também a quem mantém o [ArkOS e o dArkOS](https://github.com/christianhaitian/dArkOS) e o
 [ArkOS4Clone](https://github.com/lcdyk0517/arkos4clone), e à comunidade do R36S.
@@ -197,5 +201,8 @@ O que foi escrito para este projeto é [MIT](LICENSE). A licença **não cobre a
 próprias licenças, em [`port/tools/ui/LICENCAS.txt`](port/tools/ui/LICENCAS.txt).
 
 Projeto de fã, gratuito e sem ligação com Nintendo, Creatures Inc., Game Freak, The Pokémon Company ou pret. Marcas,
-personagens e imagens do jogo pertencem aos seus donos e aparecem só para mostrar o port funcionando. Nenhuma ROM ou arquivo
-extraído dela é distribuído aqui.
+personagens e imagens do jogo pertencem aos seus donos e aparecem só para mostrar o port funcionando.
+
+**Nenhuma ROM é distribuída aqui.** O Gerador traz o executável do port, a tradução, as poucas diferenças entre as duas versões
+e as fotos da Ajuda. Mapas, imagens, sons e textos originais saem da ROM de cada pessoa. Se você tem direitos sobre algo aqui e
+quer que seja retirado, abra uma [issue](../../issues).
